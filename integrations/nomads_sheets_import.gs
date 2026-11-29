@@ -10,13 +10,12 @@ function importNomadsPrices() {
     const props = PropertiesService.getScriptProperties();
     const token = props.getProperty("NOMADS_GITHUB_TOKEN");
     if (!token) throw new Error("Set NOMADS_GITHUB_TOKEN in Script Properties first.");
-    const active = SpreadsheetApp.getActiveSpreadsheet();
-    const savedId = props.getProperty("NOMADS_PRICE_SHEET_ID");
-    const ss = savedId ? SpreadsheetApp.openById(savedId) : active;
-    if (!ss || !ss.getSheetByName("Booking.com") || !ss.getSheetByName("Agoda")) {
-      throw new Error("Run from the correct price tracker spreadsheet.");
+    // Use the bound spreadsheet; no permission to open other spreadsheets is needed.
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const expectedId = "1_NakdX97Aw1cUdX1fnmETtXfEKWElBqQqBhgqvXG94s";
+    if (!ss || ss.getId() !== expectedId || !ss.getSheetByName("Booking.com") || !ss.getSheetByName("Agoda")) {
+      throw new Error("Run from the correct bound Nomads price tracker spreadsheet.");
     }
-    if (!savedId) props.setProperty("NOMADS_PRICE_SHEET_ID", ss.getId());
     const runs = nomadsImportV2GetJson_(NOMADS_IMPORT_V2_API + "/actions/workflows/nomads-competitor-scan.yml/runs?status=completed&per_page=15", token).workflow_runs || [];
     let inserted = 0;
     for (const run of runs.reverse()) {
