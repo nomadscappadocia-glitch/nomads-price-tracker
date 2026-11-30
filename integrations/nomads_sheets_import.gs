@@ -21,7 +21,7 @@ function importNomadsPrices() {
     for (const run of runs.reverse()) {
       const runDay = Utilities.formatDate(new Date(run.created_at), NOMADS_IMPORT_V2_ZONE, "yyyy-MM-dd");
       if (runDay < "2026-11-28" || runDay > "2026-12-31") continue;
-      const targets = [["booking", "Booking.com", "EUR"], ["agoda", "Agoda", "EUR"]].map(([platform, tab, currency]) => {
+      const targets = [["booking", "Booking.com", "USD"], ["agoda", "Agoda", "USD"]].map(([platform, tab, currency]) => {
         const sheet = ss.getSheetByName(tab);
         const last = sheet.getLastRow();
         const existing = last > 1 ? sheet.getRange(2, 2, last - 1, 2).getDisplayValues() : [];
@@ -80,7 +80,7 @@ function nomadsImportV2Append_(target, run, csv) {
     if (row.length !== columns.length) continue;
     const a = Object.fromEntries(columns.map((c,i)=>[c,row[i]]));
     if (a.platform !== target.platform || a.currency !== target.currency ||
-        !a.market || a.market !== a.egress_country || !a.locale ||
+        a.market !== "US" || a.egress_country !== "US" || a.locale !== "en-US" ||
         !a.hotel || /^[=+@-]/.test(a.hotel) ||
         a.scan_date < "2026-11-28" || a.scan_date > "2026-12-31") continue;
     const index = header.indexOf(a.checkin);
@@ -111,6 +111,6 @@ function nomadsImportV2Append_(target, run, csv) {
   const range=sheet.getRange(first,1,records.length,header.length);
   range.setValues(records.map(r=>r.values));
   range.setNotes(records.map(r=>r.notes));
-  sheet.getRange(first,4,records.length,header.length-3).setNumberFormat('"€"0.00');
+  sheet.getRange(first,4,records.length,header.length-3).setNumberFormat('"$"0.00');
   return records.length;
 }
