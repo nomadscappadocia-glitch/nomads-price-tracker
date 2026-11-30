@@ -7,7 +7,8 @@
   {
     "name": "Goreme Cave Rooms",
     "booking": "https://www.booking.com/hotel/tr/goreme-city.html",
-    "agoda": "https://www.agoda.com/goreme-cave-rooms-h31600230/hotel/goreme-tr.html"
+    "agoda": null,
+    "agoda_status": "unverified_property_mapping"
   },
   {
     "name": "Risus Cave Suites",
