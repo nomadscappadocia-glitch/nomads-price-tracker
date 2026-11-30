@@ -23,9 +23,9 @@ def main():
     parser.add_argument("--days", type=int, choices=range(1, 8), default=1)
     args = parser.parse_args()
     platform = args.platform
-    currency = 'EUR'
-    market = os.environ.get('NOMADS_SCAN_MARKET', 'DE')
-    locale = os.environ.get('NOMADS_SCAN_LOCALE', 'de-DE')
+    currency = 'USD'
+    market = os.environ.get('NOMADS_SCAN_MARKET', 'US')
+    locale = os.environ.get('NOMADS_SCAN_LOCALE', 'en-US')
     hotels = json.loads((ROOT / "config/nomads_competitors.json").read_text())
     today = datetime.now(ZoneInfo("Europe/Istanbul")).date()
     folder = ROOT / "reports" / ("competitors-" + platform)
@@ -77,7 +77,7 @@ def main():
                             price, room = min(candidates)
                             row.update(price=str(price), room=room, status="indicative_unverified")
                         else:
-                            row["status"] = "no_eligible_eur_offer"
+                            row["status"] = "no_eligible_usd_offer"
                 except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError) as exc:
                     print(f"Collection failed for {hotel['name']}: {type(exc).__name__}", flush=True)
             rows.append(row)
