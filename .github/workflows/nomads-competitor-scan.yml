@@ -20,7 +20,7 @@ jobs:
       FIRECRAWL_ENABLED: "false"
       FIRECRAWL_FALLBACK_FOR_LIVE_QUOTE: "false"
       PLAYWRIGHT_DISABLE_AUTOMATION_FLAGS: "false"
-      NOMADS_STRICT_EUR: "1"
+      NOMADS_STRICT_USD: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,18 +34,10 @@ jobs:
         run: |
           country=$(curl -fsS --max-time 12 https://www.cloudflare.com/cdn-cgi/trace | sed -n 's/^loc=//p' | head -n 1) || country=unknown
           country=${country:-unknown}
-          eligible=true
-          case "$country" in
-            DE) locale=de-DE;; IE) locale=en-IE;; AT) locale=de-AT;;
-            BE) locale=nl-BE;; FI) locale=fi-FI;; FR) locale=fr-FR;;
-            GR) locale=el-GR;; HR) locale=hr-HR;; IT) locale=it-IT;;
-            CY) locale=el-CY;; EE) locale=et-EE;; LV) locale=lv-LV;;
-            LT) locale=lt-LT;; LU) locale=fr-LU;; MT) locale=en-MT;;
-            NL) locale=nl-NL;; PT) locale=pt-PT;; SK) locale=sk-SK;;
-            SI) locale=sl-SI;; ES) locale=es-ES;; BG) locale=bg-BG;;
-            *) eligible=false; locale=de-DE;;
-          esac
-          market=${locale##*-}
+          eligible=false
+          if [ "$country" = US ]; then eligible=true; fi
+          locale=en-US
+          market=US
           echo "Observed egress country: $country; requested market: $market; locale: $locale; eligible: $eligible"
           {
             echo "NOMADS_EGRESS_COUNTRY=$country"
@@ -54,7 +46,7 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
           if [ "$eligible" != true ]; then
-            echo "::warning::No euro-area egress country verified. Results are diagnostic only; do not import."
+            echo "::warning::No US egress country verified. Results are diagnostic only; do not import."
           fi
       - name: Scan both platforms from the same runner
         shell: bash
