@@ -35,7 +35,7 @@ def main():
             url = hotel.get(platform)
             row = dict(scan_date=str(today), hotel=hotel["name"], platform=platform,
                        checkin=str(checkin), checkout=str(checkout), currency=currency,
-                       price="", room="", status="not_listed", tax_inclusion="unknown")
+                       price="", room="", status=hotel.get(f"{platform}_status", "not_listed"), tax_inclusion="unknown")
             report = folder / f"{i}-{checkin}.json"
             if url:
                 row["status"] = "collection_failed"
