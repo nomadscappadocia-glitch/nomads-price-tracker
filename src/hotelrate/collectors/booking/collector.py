@@ -428,7 +428,27 @@ class BookingCollector(BaseCollector):
 
             if __import__("os").environ.get("NOMADS_PRICE_DIAGNOSTICS") == "1":
                 print("NOMADS_BOOKING_PRICE", repr({k: row.get(k) for k in ("roomName", "displayPrice", "rawPrice", "cancellationType", "mealPlan")}), flush=True)
-            amount = self._to_decimal(row.get("rawPrice")) or self._to_decimal(row.get("displayPrice"))
+            if __import__("os").environ.get("NOMADS_STRICT_EUR") == "1":
+                shown = str(row.get("displayPrice") or "")
+                if request.currency.upper() != "EUR" or not ("€" in shown or re.search(r"\bEUR\b", shown, re.I)):
+                    continue
+                # Use the visibly denominated price, not an unlabeled raw amount.
+                match = re.search(r"\d[\d.,\s\u00a0\u202f]*", shown)
+                if not match:
+                    continue
+                digits = re.sub(r"\s", "", match.group()).strip(".,")
+                if "," in digits and "." in digits:
+                    if digits.rfind(",") > digits.rfind("."):
+                        digits = digits.replace(".", "").replace(",", ".")
+                    else:
+                        digits = digits.replace(",", "")
+                elif "," in digits:
+                    digits = digits.replace(",", ".") if len(digits.rsplit(",", 1)[1]) in (1, 2) else digits.replace(",", "")
+                elif "." in digits and len(digits.rsplit(".", 1)[1]) == 3:
+                    digits = digits.replace(".", "")
+                amount = self._to_decimal(digits)
+            else:
+                amount = self._to_decimal(row.get("rawPrice")) or self._to_decimal(row.get("displayPrice"))
             if amount is None or amount <= Decimal("0"):
                 continue
             amount = amount.quantize(Decimal("0.01"))
