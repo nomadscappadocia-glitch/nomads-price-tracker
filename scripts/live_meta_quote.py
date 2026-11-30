@@ -35,6 +35,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--adults", type=int, default=2)
     parser.add_argument("--children", type=int, default=0)
     parser.add_argument("--currency", default="USD")
+    parser.add_argument("--locale", default="en-US")
+    parser.add_argument("--market", default=None)
     parser.add_argument("--platforms", default="trip,booking,google_hotels,agoda")
     parser.add_argument("--trip-url", default="")
     parser.add_argument("--booking-url", default="")
@@ -119,6 +121,8 @@ def build_single_request(args: argparse.Namespace) -> LiveQuoteRequest:
         adults=args.adults,
         children=args.children,
         currency=args.currency,
+        locale=args.locale,
+        market=args.market,
         platforms=requested_platforms,
         known_urls=build_known_urls(args),
         probe_days_ahead=args.probe_days,
