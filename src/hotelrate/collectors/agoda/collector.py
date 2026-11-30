@@ -235,11 +235,17 @@ class AgodaCollector(BaseCollector):
                         if final_price is None or base_price is None or final_price <= Decimal("0"):
                             continue
 
-                        currency = str(
-                            self._extract_text(price_block.get("final", {}), ("currency",))
-                            or self._extract_text(price_block.get("sell", {}), ("currency",))
-                            or request.currency
-                        ).upper()
+                        if __import__("os").environ.get("NOMADS_STRICT_EUR") == "1":
+                            price_field = "final" if self._extract_decimal_path(price_block, ("final", "amount")) is not None else "sell"
+                            currency = str(self._extract_text(price_block.get(price_field, {}), ("currency",)) or "").upper()
+                            if currency != "EUR":
+                                continue
+                        else:
+                            currency = str(
+                                self._extract_text(price_block.get("final", {}), ("currency",))
+                                or self._extract_text(price_block.get("sell", {}), ("currency",))
+                                or request.currency
+                            ).upper()
                         cancellation_policy = self._extract_text(
                             offer,
                             ("cancellationPolicyText", "cancellationPolicy", "cancellationType"),
@@ -299,7 +305,9 @@ class AgodaCollector(BaseCollector):
                 if final_price <= Decimal("0"):
                     continue
 
-                currency = str(room.get("currencyCode") or room.get("currency") or request.currency).upper()
+                currency = str(room.get("currencyCode") or room.get("currency") or ("" if __import__("os").environ.get("NOMADS_STRICT_EUR") == "1" else request.currency)).upper()
+                if __import__("os").environ.get("NOMADS_STRICT_EUR") == "1" and currency != "EUR":
+                    continue
                 dedupe = (room_name.strip().lower(), f"{final_price:.2f}", currency)
                 if dedupe in seen:
                     continue
