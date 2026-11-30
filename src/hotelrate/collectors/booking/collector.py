@@ -428,9 +428,9 @@ class BookingCollector(BaseCollector):
 
             if __import__("os").environ.get("NOMADS_PRICE_DIAGNOSTICS") == "1":
                 print("NOMADS_BOOKING_PRICE", repr({k: row.get(k) for k in ("roomName", "displayPrice", "rawPrice", "cancellationType", "mealPlan")}), flush=True)
-            if __import__("os").environ.get("NOMADS_STRICT_EUR") == "1":
+            if __import__("os").environ.get("NOMADS_STRICT_USD") == "1":
                 shown = str(row.get("displayPrice") or "")
-                if request.currency.upper() != "EUR" or not ("€" in shown or re.search(r"\bEUR\b", shown, re.I)):
+                if request.currency.upper() != "USD" or not ("$" in shown or re.search(r"\bUSD\b", shown, re.I)) or re.search(r"€|£|₺|\b(?:CAD|AUD|NZD|HKD|SGD|EUR|GBP|TRY)\b|(?:CA|AU|NZ|HK|SG)\$", shown, re.I):
                     continue
                 # Use the visibly denominated price, not an unlabeled raw amount.
                 match = re.search(r"\d[\d.,\s\u00a0\u202f]*", shown)
