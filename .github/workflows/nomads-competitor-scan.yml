@@ -6,7 +6,7 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 160
     strategy:
       fail-fast: false
       matrix:
@@ -26,7 +26,7 @@ jobs:
       - run: pip install -e .
       - run: python -m playwright install --with-deps chromium
       - name: Scan configured properties
-        run: python scripts/nomads_scan.py --platform ${{ matrix.platform }} --days 1
+        run: python scripts/nomads_scan.py --platform ${{ matrix.platform }} --days 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
