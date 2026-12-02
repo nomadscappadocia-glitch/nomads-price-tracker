@@ -1,5 +1,8 @@
 name: Nomads competitor scan
 on:
+  schedule:
+    # 14:05 Türkiye time, daily in December; year guard below.
+    - cron: '5 11 * 12 *'
   workflow_dispatch:
     inputs:
       days:
@@ -7,6 +10,9 @@ on:
         type: choice
         options: ['1', '7']
         default: '1'
+concurrency:
+  group: nomads-competitor-scan
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -22,13 +28,27 @@ jobs:
       PLAYWRIGHT_DISABLE_AUTOMATION_FLAGS: "false"
       NOMADS_STRICT_USD: "1"
     steps:
+      - name: Check scheduled tracking period
+        id: period
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          enabled=true
+          if [ "$EVENT_NAME" = schedule ] && [ "$(TZ=Europe/Istanbul date +%Y-%m)" != 2026-12 ]; then enabled=false; fi
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: steps.period.outputs.enabled == 'true'
       - uses: actions/setup-python@v5
+        if: steps.period.outputs.enabled == 'true'
         with:
           python-version: "3.12"
       - run: pip install -e .
+        if: steps.period.outputs.enabled == 'true'
       - run: python -m playwright install --with-deps chromium
+        if: steps.period.outputs.enabled == 'true'
       - name: Check shared runner's approximate public network country
+        if: steps.period.outputs.enabled == 'true'
         id: market
         shell: bash
         run: |
@@ -49,9 +69,10 @@ jobs:
             echo "::warning::No US egress country verified. Results are diagnostic only; do not import."
           fi
       - name: Scan both platforms from the same runner
+        if: steps.period.outputs.enabled == 'true'
         shell: bash
         env:
-          SCAN_DAYS: ${{ inputs.days }}
+          SCAN_DAYS: ${{ github.event_name == 'schedule' && '7' || inputs.days }}
           MARKET_ELIGIBLE: ${{ steps.market.outputs.eligible }}
         run: |
           set +e
@@ -63,14 +84,14 @@ jobs:
           agoda_status=$?
           if [ "$booking_status" -ne 0 ] || [ "$agoda_status" -ne 0 ] || [ "$MARKET_ELIGIBLE" != true ]; then exit 1; fi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.period.outputs.enabled == 'true'
         with:
           name: ${{ steps.market.outputs.eligible == 'true' && 'competitors-booking' || 'market-test-booking' }}
           path: reports/competitors-booking/
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.period.outputs.enabled == 'true'
         with:
           name: ${{ steps.market.outputs.eligible == 'true' && 'competitors-agoda' || 'market-test-agoda' }}
           path: reports/competitors-agoda/
