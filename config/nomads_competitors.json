@@ -26,9 +26,9 @@
     "agoda": "https://www.agoda.com/adventure-inn-cappadocia/hotel/all/goreme-tr.html"
   },
   {
-    "name": "Lord of Cappadocia Hotel",
-    "booking": "https://www.booking.com/hotel/tr/sef-cave.html",
-    "agoda": "https://www.agoda.com/sef-cave-hotel/hotel/goreme-tr.html"
+    "name": "Cappadocia Caves Hotel",
+    "booking": "https://www.booking.com/hotel/tr/cappadocia-caves.html",
+    "agoda": "https://www.agoda.com/cappadocia-caves-hotel-h10287571/hotel/goreme-tr.html"
   },
   {
     "name": "Vintage Cave House",
@@ -38,6 +38,6 @@
   {
     "name": "Goreme Palace Cave Suite",
     "booking": "https://www.booking.com/hotel/tr/goreme-palace-cave.html",
-    "agoda": null
+    "agoda": "https://www.agoda.com/goreme-palace-cave-hotel/hotel/goreme-tr.html?selectedproperty=9085812"
   }
 ]
